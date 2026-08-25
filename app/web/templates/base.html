@@ -13,6 +13,7 @@
       <a href="/">Home</a>
       <a href="/recipes">Recipes</a>
       {% if current_user %}
+      <a href="/photos">Photos</a>
       <a href="/profile">{{ current_user.username }}</a>
       <form class="inline-form" method="post" action="/logout">
         <button type="submit" class="link-button">Log out</button>

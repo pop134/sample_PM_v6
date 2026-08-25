@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Add a photo — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card">
+  <h1>Add a photo</h1>
+  {% if error %}
+  <p class="form-error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  {% if uploaded %}
+  <p class="upload-success">Photo saved!</p>
+  <img class="upload-preview" src="/api/media/{{ uploaded.id }}/thumb" alt="Uploaded photo">
+  <p class="form-alt"><a href="/photos/upload">Add another</a> · <a href="/photos">View gallery</a></p>
+  {% else %}
+  <form method="post" action="/photos/upload" enctype="multipart/form-data" class="stacked-form">
+    <label>
+      Choose or take a photo
+      {# capture hints mobile browsers to offer the camera directly #}
+      <input type="file" name="file" accept="image/*" capture="environment" required>
+      <small>JPEG, PNG, GIF or WebP.</small>
+    </label>
+    <button type="submit" class="primary-button">Upload photo</button>
+  </form>
+  <p class="form-alt">Prefer to use your camera? <a href="/photos/capture">Take a photo</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}
