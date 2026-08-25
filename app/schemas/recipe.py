@@ -85,6 +85,23 @@ class RecipePage(BaseModel):
     size: int
 
 
+class ScaledIngredient(BaseModel):
+    name: str
+    quantity: float | None = None
+    unit: str | None = None
+
+
+class ScaledRecipe(BaseModel):
+    """A recipe's ingredients scaled to a target serving count."""
+
+    id: int
+    title: str
+    base_servings: int
+    servings: int
+    system: str | None = None
+    ingredients: list[ScaledIngredient] = []
+
+
 class RecipeRead(RecipeSummary):
     """Full recipe representation."""
 
