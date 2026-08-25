@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from sqlalchemy import ForeignKey, Integer, Text, UniqueConstraint
+from sqlalchemy import Boolean, ForeignKey, Integer, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -31,6 +31,8 @@ class Review(IntPrimaryKey, TimestampMixin, Base):
     )
     rating: Mapped[int] = mapped_column(Integer, nullable=False)
     comment: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # Set by moderation to withdraw an inappropriate review from public view.
+    is_hidden: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     reviewer: Mapped["User"] = relationship()  # noqa: F821
     cook: Mapped["CookLog"] = relationship()  # noqa: F821

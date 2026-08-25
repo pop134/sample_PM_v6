@@ -41,11 +41,11 @@ class ReviewRepository(Repository[Review]):
         total = self.session.scalar(
             select(func.count())
             .select_from(Review)
-            .where(Review.cook_log_id == cook_log_id)
+            .where(Review.cook_log_id == cook_log_id, Review.is_hidden.is_(False))
         )
         rows = self.session.scalars(
             select(Review)
-            .where(Review.cook_log_id == cook_log_id)
+            .where(Review.cook_log_id == cook_log_id, Review.is_hidden.is_(False))
             .order_by(Review.created_at.desc(), Review.id.desc())
             .offset(params.offset)
             .limit(params.limit)
@@ -57,7 +57,7 @@ class ReviewRepository(Repository[Review]):
 
         row = self.session.execute(
             select(func.count(Review.id), func.avg(Review.rating)).where(
-                Review.cook_log_id == cook_log_id
+                Review.cook_log_id == cook_log_id, Review.is_hidden.is_(False)
             )
         ).one()
         count, average = row
@@ -69,7 +69,7 @@ class ReviewRepository(Repository[Review]):
         row = self.session.execute(
             select(func.count(Review.id), func.avg(Review.rating))
             .join(CookLog, Review.cook_log_id == CookLog.id)
-            .where(CookLog.user_id == user_id)
+            .where(CookLog.user_id == user_id, Review.is_hidden.is_(False))
         ).one()
         count, average = row
         return RatingSummary(count=count or 0, average=float(average) if average else 0.0)
