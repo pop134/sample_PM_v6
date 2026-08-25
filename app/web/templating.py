@@ -31,7 +31,9 @@ def render(
     """Render ``template_name`` with common context merged in."""
 
     settings = get_settings()
-    merged: dict[str, Any] = {"app_name": settings.app_name}
+    # ``current_user`` is always present (possibly None) so shared chrome such
+    # as the header nav can render consistently on every page.
+    merged: dict[str, Any] = {"app_name": settings.app_name, "current_user": None}
     if context:
         merged.update(context)
     # Starlette's current signature is (request, name, context).

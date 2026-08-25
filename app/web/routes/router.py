@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.web.routes import home
+from app.web.routes import accounts, home
 
 web_router = APIRouter()
 web_router.include_router(home.router)
+web_router.include_router(accounts.router)

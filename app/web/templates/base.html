@@ -11,6 +11,15 @@
     <a class="brand" href="/">{{ app_name }}</a>
     <nav class="site-nav">
       <a href="/">Home</a>
+      {% if current_user %}
+      <a href="/profile">{{ current_user.username }}</a>
+      <form class="inline-form" method="post" action="/logout">
+        <button type="submit" class="link-button">Log out</button>
+      </form>
+      {% else %}
+      <a href="/login">Log in</a>
+      <a href="/register">Sign up</a>
+      {% endif %}
     </nav>
   </header>
   <main class="site-main">
