@@ -283,3 +283,16 @@ body {
 }
 .checkbox input { width: auto; }
 code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
+
+/* Guided cook mode */
+.cook-mode { text-align: center; }
+.cook-progress { color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; }
+.cook-step { font-size: 1.6rem; margin: 0.5rem 0 1rem; }
+.cook-timer { color: var(--accent); font-weight: 600; }
+.cook-controls { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+.cook-controls form { margin: 0; }
+
+.cook-timer-widget { margin: 1rem 0; }
+.timer-display { font-size: 2.5rem; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+.timer-display.timer-done { color: var(--accent); }
+.timer-buttons { display: flex; justify-content: center; gap: 1rem; margin-top: 0.5rem; }
