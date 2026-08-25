@@ -1,0 +1,10 @@
+"""Aggregate router mounting every server-rendered UI route at the root."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter
+
+from app.web.routes import home
+
+web_router = APIRouter()
+web_router.include_router(home.router)
