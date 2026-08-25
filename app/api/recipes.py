@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, optional_current_user, page_params
@@ -15,8 +15,10 @@ from app.schemas.recipe import (
     RecipeRead,
     RecipeSummary,
     RecipeUpdate,
+    ScaledRecipe,
 )
 from app.services import recipes as recipes_service
+from app.services import scaling as scaling_service
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
 
@@ -65,6 +67,17 @@ def get_recipe(
 ) -> RecipeRead:
     recipe = recipes_service.get_visible_recipe(db, recipe_id, user)
     return RecipeRead.from_model(recipe)
+
+
+@router.get("/{recipe_id}/scaled", response_model=ScaledRecipe)
+def scaled_recipe(
+    recipe_id: int,
+    servings: int = Query(..., ge=1),
+    system: str | None = Query(None),
+    user: User | None = Depends(optional_current_user),
+    db: Session = Depends(get_db),
+) -> ScaledRecipe:
+    return scaling_service.scale_recipe(db, recipe_id, user, servings, system)
 
 
 @router.put("/{recipe_id}", response_model=RecipeRead)
