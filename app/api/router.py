@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api import auth, cookmode, cooks, health, media, profiles, recipes
+from app.api import auth, cookmode, cooks, health, media, profiles, recipes, reviews
 
 api_router = APIRouter(prefix="/api")
 api_router.include_router(health.router)
@@ -18,3 +18,4 @@ api_router.include_router(recipes.router)
 api_router.include_router(cookmode.router)
 api_router.include_router(media.router)
 api_router.include_router(cooks.router)
+api_router.include_router(reviews.router)
