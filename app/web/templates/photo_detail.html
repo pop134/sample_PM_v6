@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Photo — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card">
+  <div class="card-head">
+    <h1>Photo</h1>
+    <a href="/photos" class="link-button">Back to gallery</a>
+  </div>
+
+  <img class="photo-full" src="/api/media/{{ photo.id }}/raw" alt="Saved photo">
+
+  <dl class="field-list">
+    {% if photo.width and photo.height %}
+    <dt>Dimensions</dt>
+    <dd>{{ photo.width }} × {{ photo.height }}</dd>
+    {% endif %}
+    <dt>Type</dt>
+    <dd>{{ photo.content_type }}</dd>
+    <dt>Size</dt>
+    <dd>{{ (photo.byte_size / 1024) | round(1) }} KB</dd>
+  </dl>
+
+  <form method="post" action="/photos/{{ photo.id }}/delete"
+        onsubmit="return confirm('Delete this photo?');">
+    <button type="submit" class="danger-button">Delete photo</button>
+  </form>
+</section>
+{% endblock %}
