@@ -16,8 +16,20 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.config import get_settings
 from app.core.database import Base, get_db
 from app.main import create_app
+
+
+@pytest.fixture(autouse=True)
+def media_root(tmp_path):
+    """Point the media store at an isolated temp directory for every test."""
+
+    settings = get_settings()
+    original = settings.media_root
+    settings.media_root = str(tmp_path / "media")
+    yield settings.media_root
+    settings.media_root = original
 
 
 @pytest.fixture()
