@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Edit profile — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card">
+  <h1>Edit your profile</h1>
+  {% if error %}
+  <p class="form-error" role="alert">{{ error }}</p>
+  {% endif %}
+  <form method="post" action="/profile/edit" class="stacked-form">
+    <label>
+      Display name
+      <input type="text" name="display_name" maxlength="100"
+             value="{{ profile.display_name or '' }}">
+    </label>
+    <label>
+      Bio
+      <textarea name="bio" rows="4">{{ profile.bio or '' }}</textarea>
+    </label>
+    <label>
+      Avatar reference
+      <input type="text" name="avatar_ref" maxlength="255"
+             value="{{ profile.avatar_ref or '' }}">
+      <small>A reference to a saved image (added with the media features).</small>
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="primary-button">Save changes</button>
+      <a href="/profile" class="link-button">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
