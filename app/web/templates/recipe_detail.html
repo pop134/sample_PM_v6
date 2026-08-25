@@ -28,6 +28,9 @@
   {% if is_owner %}
   <p><a href="/recipes/{{ recipe.id }}/photos">Manage photos</a></p>
   {% endif %}
+  {% if current_user %}
+  <p><a href="/cooks/new?recipe_id={{ recipe.id }}" class="primary-button">Log this cook</a></p>
+  {% endif %}
 
   {% if recipe.description %}
   <p class="recipe-description">{{ recipe.description }}</p>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Log a cook — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="content-card">
+  <h1>Log a cook</h1>
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/cooks/new" class="stacked-form">
+    {% if recipe %}
+    <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+    <p class="form-alt">Cooking <strong>{{ recipe.title }}</strong>.</p>
+    {% else %}
+    <label>Title
+      <input type="text" name="title" maxlength="200" placeholder="What are you making?">
+    </label>
+    {% endif %}
+    <label>Notes
+      <textarea name="notes" rows="4" placeholder="Anything you want to remember"></textarea>
+    </label>
+    <button type="submit" class="primary-button">Start logging</button>
+  </form>
+</section>
+{% endblock %}
