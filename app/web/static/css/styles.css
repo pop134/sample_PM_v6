@@ -326,3 +326,16 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 .cook-row a { color: var(--accent); text-decoration: none; font-weight: 600; }
 .cook-meta { color: var(--muted); font-size: 0.9rem; }
 .cook-status { color: var(--muted); }
+
+/* Ratings and reviews on the public cook page. */
+.rating-summary { margin: 0.25rem 0 1rem; font-size: 1.05rem; }
+.rating-summary.muted { color: #6b7280; }
+.stars { letter-spacing: 0.1em; color: #d97706; }
+.review-list { list-style: none; margin: 0; padding: 0; }
+.review { border-top: 1px solid #e5e7eb; padding: 0.9rem 0; }
+.review-head { display: flex; align-items: baseline; gap: 0.6rem; margin: 0 0 0.35rem; flex-wrap: wrap; }
+.review-body { margin: 0; white-space: pre-wrap; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}

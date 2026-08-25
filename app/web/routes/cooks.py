@@ -1,4 +1,4 @@
-"""Server-rendered cooking-journal screens (log & history; detail edit follows)."""
+"""Server-rendered cooking-journal screens: history, logging and the cook page."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from app.models.user import User
 from app.schemas.cook import CookStart
 from app.services import cooks as cooks_service
 from app.services import recipes as recipes_service
+from app.services import reviews as reviews_service
 from app.web.auth import optional_web_user
 from app.web.templating import render
 
@@ -85,13 +86,19 @@ def new_cook_submit(
 def cook_detail(
     request: Request,
     log_id: int,
+    page: int = Query(1, ge=1),
     user: User | None = Depends(optional_web_user),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
-    if user is None:
-        return RedirectResponse("/login", status_code=303)
+    """Show one cook.
+
+    The same URL serves the owner's journal entry and the public page other
+    people see; which one it is comes down to ``is_owner`` in the template, so
+    a shared link never has to be a different address.
+    """
+
     try:
-        log = cooks_service.get_own_log(db, user, log_id)
+        log = cooks_service.get_visible_log(db, user, log_id)
     except AppError:
         return render(
             request,
@@ -99,7 +106,14 @@ def cook_detail(
             {"current_user": user, "message": "That cook could not be found."},
             status_code=404,
         )
-    return render(request, "cook_detail.html", {"current_user": user, "cook": log})
+
+    is_owner = user is not None and log.user_id == user.id
+    context: dict = {"current_user": user, "cook": log, "is_owner": is_owner}
+    if log.is_public:
+        params = resolve_page_params(page=page, size=10)
+        context["rating"] = reviews_service.cook_rating(db, log_id)
+        context["reviews"] = reviews_service.list_reviews(db, log_id, params)
+    return render(request, "cook_detail.html", context)
 
 
 @router.get("/cooks/{log_id}/edit", response_class=HTMLResponse)
