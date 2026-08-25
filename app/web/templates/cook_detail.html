@@ -5,18 +5,30 @@
   <div class="card-head">
     <h1>{{ cook.display_title }}</h1>
     <div>
+      {% if is_owner %}
       <a href="/cooks/{{ cook.id }}/edit" class="link-button">Edit</a>
       <a href="/cooks" class="link-button">Back to journal</a>
+      {% endif %}
     </div>
   </div>
 
   <p class="cook-status">
+    {% if not is_owner %}Cooked by <strong>{{ cook.user.username }}</strong> ·{% endif %}
     Started {{ cook.started_at.strftime('%Y-%m-%d %H:%M') }} ·
     {% if cook.is_finished %}Finished{% else %}In progress{% endif %}
-    {% if cook.is_public %}· Public{% endif %}
+    {% if is_owner %}{% if cook.is_public %}· Public{% else %}· Private{% endif %}{% endif %}
   </p>
 
-  {% if not cook.is_finished %}
+  {% if rating is defined and rating.count %}
+  <p class="rating-summary" aria-label="Average rating {{ '%.1f'|format(rating.average) }} out of 5">
+    <span class="stars" aria-hidden="true">{{ '★' * (rating.average | round | int) }}{{ '☆' * (5 - (rating.average | round | int)) }}</span>
+    {{ '%.1f'|format(rating.average) }} from {{ rating.count }} review{{ '' if rating.count == 1 else 's' }}
+  </p>
+  {% elif rating is defined %}
+  <p class="rating-summary muted">No reviews yet.</p>
+  {% endif %}
+
+  {% if is_owner and not cook.is_finished %}
   <form method="post" action="/cooks/{{ cook.id }}/finish">
     <button type="submit" class="primary-button">Mark finished</button>
   </form>
@@ -37,7 +49,37 @@
   <dl class="field-list">
     <dt>Notes</dt><dd>{{ cook.notes or "—" }}</dd>
     <dt>Outcome</dt><dd>{{ cook.outcome or "—" }}</dd>
+    {% if is_owner %}
     <dt>Self rating</dt><dd>{% if cook.self_rating %}{{ cook.self_rating }}/5{% else %}—{% endif %}</dd>
+    {% endif %}
   </dl>
 </section>
+
+{% if reviews is defined %}
+<section class="content-card" id="reviews">
+  <h2>Reviews</h2>
+  {% if reviews.items %}
+  <ul class="review-list">
+    {% for review in reviews.items %}
+    <li class="review">
+      <p class="review-head">
+        <span class="stars" aria-hidden="true">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</span>
+        <span class="visually-hidden">{{ review.rating }} out of 5</span>
+        <strong>{{ review.reviewer.username }}</strong>
+        <span class="cook-meta">{{ review.created_at.strftime('%Y-%m-%d') }}</span>
+      </p>
+      {% if review.comment %}<p class="review-body">{{ review.comment }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <nav class="pager">
+    {% if reviews.has_prev %}<a href="/cooks/{{ cook.id }}?page={{ reviews.page - 1 }}#reviews">&larr; Newer</a>{% endif %}
+    <span>Page {{ reviews.page }} of {{ reviews.pages }}</span>
+    {% if reviews.has_next %}<a href="/cooks/{{ cook.id }}?page={{ reviews.page + 1 }}#reviews">Older &rarr;</a>{% endif %}
+  </nav>
+  {% else %}
+  <p class="muted">Nobody has reviewed this cook yet.</p>
+  {% endif %}
+</section>
+{% endif %}
 {% endblock %}

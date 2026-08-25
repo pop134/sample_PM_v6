@@ -43,6 +43,22 @@ def get_own_log(db: Session, user: User, log_id: int) -> CookLog:
     return log
 
 
+def get_visible_log(db: Session, viewer: User | None, log_id: int) -> CookLog:
+    """Return a cook the viewer is allowed to see.
+
+    Owners see their own entries whatever their visibility; everyone else sees
+    only the ones shared publicly. A private entry answers as missing rather
+    than forbidden, so its URL never confirms that it exists.
+    """
+
+    log = CookLogRepository(db).get(log_id)
+    if log is None:
+        raise NotFoundError("No such cook.")
+    if log.is_public or (viewer is not None and log.user_id == viewer.id):
+        return log
+    raise NotFoundError("No such cook.")
+
+
 def list_history(db: Session, user: User, params: PageParams) -> Page[CookLog]:
     return CookLogRepository(db).list_for_user(user.id, params)
 
