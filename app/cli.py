@@ -24,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--reload", action="store_true")
 
     sub.add_parser("init-db", help="Create database tables")
+    sub.add_parser("reindex", help="Rebuild the search index from scratch")
     sub.add_parser("info", help="Print resolved configuration")
 
     args = parser.parse_args(argv)
@@ -33,6 +34,15 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "init-db":
         init_db()
         print("Database schema is up to date.")
+    elif args.command == "reindex":
+        # Incremental indexing keeps the index current in normal use; this is
+        # for after a change to what gets indexed, or to repair a stale index.
+        from app.core.database import SessionLocal
+        from app.services import search as search_service
+
+        with SessionLocal() as session:
+            count = search_service.rebuild(session)
+        print(f"Indexed {count} documents.")
     elif args.command == "info":
         settings = get_settings()
         print(f"app:         {settings.app_name}")

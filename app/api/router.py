@@ -18,6 +18,7 @@ from app.api import (
     profiles,
     recipes,
     reviews,
+    search,
 )
 
 api_router = APIRouter(prefix="/api")
@@ -30,3 +31,4 @@ api_router.include_router(media.router)
 api_router.include_router(cooks.router)
 api_router.include_router(reviews.router)
 api_router.include_router(moderation.router)
+api_router.include_router(search.router)

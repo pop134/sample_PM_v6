@@ -23,6 +23,7 @@ from app.models.session import Session as SessionModel
 from app.models.user import Profile, User
 from app.repositories.session import SessionRepository
 from app.repositories.user import UserRepository
+from app.services import search as search_service
 from app.schemas.user import UserCreate
 
 
@@ -42,6 +43,8 @@ def register_user(db: Session, data: UserCreate) -> User:
         profile=Profile(),
     )
     users.add(user)
+    db.flush()
+    search_service.index_user(db, user)
     db.commit()
     db.refresh(user)
     return user

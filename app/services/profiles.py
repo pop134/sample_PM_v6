@@ -8,6 +8,7 @@ from app.core.errors import NotFoundError
 from app.models.user import Profile, User
 from app.repositories.user import UserRepository
 from app.schemas.user import ProfileUpdate
+from app.services import search as search_service
 
 
 def get_own_profile(db: Session, user: User) -> Profile:
@@ -55,6 +56,8 @@ def update_own_profile(db: Session, user: User, data: ProfileUpdate) -> Profile:
     for field, value in changes.items():
         setattr(profile, field, value)
 
+    # Display name and bio are searchable, so the index follows the edit.
+    search_service.index_user(db, user)
     db.commit()
     db.refresh(profile)
     return profile
