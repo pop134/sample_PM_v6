@@ -6,5 +6,14 @@ here as they are added.
 """
 
 from app.models.base import IntPrimaryKey, TimestampMixin, utcnow
+from app.models.session import Session
+from app.models.user import Profile, User
 
-__all__ = ["IntPrimaryKey", "TimestampMixin", "utcnow"]
+__all__ = [
+    "IntPrimaryKey",
+    "TimestampMixin",
+    "utcnow",
+    "User",
+    "Profile",
+    "Session",
+]

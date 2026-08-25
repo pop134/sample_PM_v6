@@ -1,1 +1,10 @@
-"""Data-access layer wrapping the ORM."""
+"""Data-access layer wrapping the ORM.
+
+Concrete repositories build on the generic :class:`~app.repositories.base.Repository`.
+"""
+
+from app.repositories.base import Repository
+from app.repositories.session import SessionRepository
+from app.repositories.user import UserRepository
+
+__all__ = ["Repository", "UserRepository", "SessionRepository"]
