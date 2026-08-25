@@ -6,11 +6,12 @@ current user, reused by every protected route.
 
 from __future__ import annotations
 
-from fastapi import Depends, Request
+from fastapi import Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.errors import AuthenticationError
+from app.core.pagination import PageParams, resolve_page_params
 from app.models.session import Session as SessionModel
 from app.models.user import User
 from app.services import auth as auth_service
@@ -63,3 +64,12 @@ def current_session(
     if session is None:
         raise AuthenticationError("Authentication is required.")
     return session
+
+
+def page_params(
+    page: int = Query(1, ge=1),
+    size: int | None = Query(None, ge=1),
+) -> PageParams:
+    """Resolve validated, clamped pagination parameters from the query string."""
+
+    return resolve_page_params(page=page, size=size)
