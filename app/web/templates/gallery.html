@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Your photos — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section>
+  <div class="card-head">
+    <h1>Your photos</h1>
+    <a href="/photos/upload" class="primary-button">Add photo</a>
+  </div>
+
+  {% if page.items %}
+  <ul class="photo-grid">
+    {% for photo in page.items %}
+    <li class="photo-tile">
+      <a href="/photos/{{ photo.id }}">
+        <img src="/api/media/{{ photo.id }}/thumb" alt="Saved photo" loading="lazy">
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <nav class="pager">
+    {% if page.has_prev %}<a href="/photos?page={{ page.page - 1 }}">&larr; Newer</a>{% endif %}
+    <span>Page {{ page.page }} of {{ page.pages }}</span>
+    {% if page.has_next %}<a href="/photos?page={{ page.page + 1 }}">Older &rarr;</a>{% endif %}
+  </nav>
+  {% else %}
+  <p class="empty">You haven't saved any photos yet.
+    <a href="/photos/upload">Add your first</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

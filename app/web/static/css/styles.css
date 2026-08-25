@@ -302,3 +302,20 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 
 .capture-view { width: 100%; max-width: 480px; border-radius: 8px; background: #000; }
 .capture-status { color: var(--muted); }
+
+/* Photo gallery */
+.photo-grid {
+  list-style: none; padding: 0; display: grid; gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.photo-tile img {
+  width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+  border-radius: 8px; border: 1px solid var(--line); display: block;
+}
+
+.photo-full { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+.danger-button {
+  background: #c0392b; color: #fff; border: none; border-radius: 6px;
+  padding: 0.5rem 1rem; font: inherit; font-weight: 600; cursor: pointer;
+}
+.danger-button:hover { filter: brightness(0.95); }
