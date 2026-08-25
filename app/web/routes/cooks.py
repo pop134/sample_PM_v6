@@ -14,6 +14,7 @@ from app.schemas.cook import CookStart
 from app.services import cooks as cooks_service
 from app.services import recipes as recipes_service
 from app.services import reviews as reviews_service
+from app.web.routes.reviews import MESSAGES as review_messages
 from app.web.auth import optional_web_user
 from app.web.templating import render
 
@@ -87,6 +88,8 @@ def cook_detail(
     request: Request,
     log_id: int,
     page: int = Query(1, ge=1),
+    notice: str | None = Query(None),
+    error: str | None = Query(None),
     user: User | None = Depends(optional_web_user),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
@@ -108,11 +111,21 @@ def cook_detail(
         )
 
     is_owner = user is not None and log.user_id == user.id
-    context: dict = {"current_user": user, "cook": log, "is_owner": is_owner}
+    context: dict = {
+        "current_user": user,
+        "cook": log,
+        "is_owner": is_owner,
+        "notice": review_messages.get(notice or ""),
+        "error": review_messages.get(error or ""),
+    }
     if log.is_public:
         params = resolve_page_params(page=page, size=10)
         context["rating"] = reviews_service.cook_rating(db, log_id)
         context["reviews"] = reviews_service.list_reviews(db, log_id, params)
+        context["own_review"] = reviews_service.own_review(db, user, log_id)
+        # Only a signed-in stranger can review: the owner is excluded by the
+        # service too, this just avoids rendering a form that would be refused.
+        context["can_review"] = user is not None and not is_owner
     return render(request, "cook_detail.html", context)
 
 
