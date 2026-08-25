@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Photos for {{ recipe.title }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card">
+  <div class="card-head">
+    <h1>Photos for “{{ recipe.title }}”</h1>
+    <a href="/recipes/{{ recipe.id }}" class="link-button">Back to recipe</a>
+  </div>
+
+  <h2>Attached</h2>
+  {% if attached %}
+  <ul class="photo-grid">
+    {% for link in attached %}
+    <li class="photo-tile">
+      <img src="/api/media/{{ link.media_id }}/thumb" alt="Attached photo">
+      <form method="post" action="/recipes/{{ recipe.id }}/photos/detach">
+        <input type="hidden" name="media_id" value="{{ link.media_id }}">
+        <button type="submit" class="link-button">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No photos attached yet.</p>
+  {% endif %}
+
+  <h2>Add from your gallery</h2>
+  {% if own_photos %}
+  <ul class="photo-grid">
+    {% for photo in own_photos %}
+    {% if photo.id not in attached_ids %}
+    <li class="photo-tile">
+      <img src="/api/media/{{ photo.id }}/thumb" alt="Your photo">
+      <form method="post" action="/recipes/{{ recipe.id }}/photos/attach">
+        <input type="hidden" name="media_id" value="{{ photo.id }}">
+        <button type="submit" class="link-button">Attach</button>
+      </form>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">You have no photos yet. <a href="/photos/upload">Add one</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

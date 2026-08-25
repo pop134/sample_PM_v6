@@ -238,3 +238,75 @@ def edit_recipe_submit(
             status_code=404,
         )
     return RedirectResponse(f"/recipes/{recipe_id}", status_code=303)
+
+
+@router.get("/recipes/{recipe_id}/photos", response_class=HTMLResponse)
+def manage_recipe_photos(
+    request: Request,
+    recipe_id: int,
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    recipe = _owned_recipe_or_none(db, recipe_id, user)
+    if recipe is None:
+        return render(
+            request,
+            "not_found.html",
+            {"current_user": user, "message": "That recipe could not be found."},
+            status_code=404,
+        )
+    from app.services import media as media_service
+
+    attached_ids = {p.media_id for p in recipe.photos}
+    own_photos = media_service.list_own(
+        db, user, resolve_page_params(page=1, size=48)
+    ).items
+    return render(
+        request,
+        "recipe_photos.html",
+        {
+            "current_user": user,
+            "recipe": recipe,
+            "attached": recipe.photos,
+            "own_photos": own_photos,
+            "attached_ids": attached_ids,
+        },
+    )
+
+
+@router.post("/recipes/{recipe_id}/photos/attach")
+def attach_recipe_photo(
+    recipe_id: int,
+    media_id: int = Form(...),
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+):
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    from app.services import recipe_photos as recipe_photos_service
+
+    try:
+        recipe_photos_service.attach_photo(db, user, recipe_id, media_id)
+    except AppError:
+        pass
+    return RedirectResponse(f"/recipes/{recipe_id}/photos", status_code=303)
+
+
+@router.post("/recipes/{recipe_id}/photos/detach")
+def detach_recipe_photo(
+    recipe_id: int,
+    media_id: int = Form(...),
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+):
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    from app.services import recipe_photos as recipe_photos_service
+
+    try:
+        recipe_photos_service.detach_photo(db, user, recipe_id, media_id)
+    except AppError:
+        pass
+    return RedirectResponse(f"/recipes/{recipe_id}/photos", status_code=303)
