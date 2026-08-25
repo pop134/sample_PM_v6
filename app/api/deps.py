@@ -73,3 +73,13 @@ def page_params(
     """Resolve validated, clamped pagination parameters from the query string."""
 
     return resolve_page_params(page=page, size=size)
+
+
+def current_staff(user: User = Depends(current_user)) -> User:
+    """Return the current user only if they hold moderation privileges."""
+
+    from app.core.errors import PermissionError
+
+    if not user.is_staff:
+        raise PermissionError("Moderator access is required.")
+    return user
