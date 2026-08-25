@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Welcome to {{ app_name }}</h1>
+  <p class="lead">
+    Your kitchen companion for following recipes, saving the photos of what you
+    make, and sharing it with a community of fellow cooks.
+  </p>
+</section>
+
+<section class="highlights">
+  <h2>What you can do</h2>
+  <ul class="highlight-list">
+    {% for item in highlights %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
