@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="form-card">
+  <h1>Create your account</h1>
+  {% if error %}
+  <p class="form-error" role="alert">{{ error }}</p>
+  {% endif %}
+  <form method="post" action="/register" class="stacked-form">
+    <label>
+      Email
+      <input type="email" name="email" value="{{ values.email or '' }}" required autofocus>
+    </label>
+    <label>
+      Username
+      <input type="text" name="username" value="{{ values.username or '' }}"
+             minlength="3" maxlength="30" required>
+      <small>3–30 letters, numbers or underscores.</small>
+    </label>
+    <label>
+      Password
+      <input type="password" name="password" minlength="8" required>
+      <small>At least 8 characters.</small>
+    </label>
+    <button type="submit" class="primary-button">Sign up</button>
+  </form>
+  <p class="form-alt">Already have an account? <a href="/login">Log in</a>.</p>
+</section>
+{% endblock %}

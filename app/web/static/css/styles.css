@@ -85,3 +85,103 @@ body {
   padding: 1.5rem;
   font-size: 0.9rem;
 }
+
+/* Forms & auth screens */
+.inline-form {
+  display: inline;
+  margin: 0;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  margin-left: 1rem;
+}
+
+.link-button:hover {
+  color: var(--accent);
+}
+
+.form-card,
+.content-card {
+  max-width: 420px;
+  margin: 1rem auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+.content-card {
+  max-width: 640px;
+}
+
+.stacked-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.stacked-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.stacked-form input,
+.stacked-form textarea {
+  font: inherit;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.stacked-form small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.primary-button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button:hover {
+  filter: brightness(0.95);
+}
+
+.form-error {
+  background: #fdecea;
+  border: 1px solid #f5c6cb;
+  color: #a33;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.form-alt {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.field-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.field-list dt {
+  font-weight: 600;
+}
