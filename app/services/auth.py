@@ -82,3 +82,47 @@ def issue_session(db: Session, user: User) -> tuple[str, SessionModel]:
     db.commit()
     db.refresh(session)
     return raw_token, session
+
+
+def resolve_session(db: Session, raw_token: str) -> SessionModel | None:
+    """Return the active session for ``raw_token`` or ``None``.
+
+    A session resolves only when it exists, is not revoked and has not expired.
+    """
+
+    if not raw_token:
+        return None
+    session = SessionRepository(db).get_by_token(raw_token)
+    if session is None or not session.is_active:
+        return None
+    return session
+
+
+def revoke_session(db: Session, session: SessionModel) -> None:
+    """Mark a single session as revoked (idempotent)."""
+
+    if session.revoked_at is None:
+        session.revoked_at = utcnow()
+        db.commit()
+
+
+def list_sessions(db: Session, user: User) -> list[SessionModel]:
+    """Return the user's currently-active sessions, newest first."""
+
+    return SessionRepository(db).list_active_for_user(user.id)
+
+
+def revoke_other_sessions(db: Session, user: User, keep: SessionModel) -> int:
+    """Revoke every active session for ``user`` except ``keep``.
+
+    Returns the number of sessions revoked.
+    """
+
+    revoked = 0
+    for session in SessionRepository(db).list_active_for_user(user.id):
+        if session.id != keep.id:
+            session.revoked_at = utcnow()
+            revoked += 1
+    if revoked:
+        db.commit()
+    return revoked
