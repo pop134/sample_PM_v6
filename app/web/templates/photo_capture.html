@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Take a photo — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card">
+  <h1>Take a photo</h1>
+
+  <noscript>
+    <p class="form-error">Your browser needs JavaScript for in-app capture.
+      You can still <a href="/photos/upload">upload a photo</a> instead.</p>
+  </noscript>
+
+  <div class="capture" data-role="capture" hidden>
+    <video data-role="video" class="capture-view" autoplay playsinline muted></video>
+    <canvas data-role="canvas" hidden></canvas>
+    <p class="capture-status" data-role="status"></p>
+    <div class="form-actions">
+      <button type="button" class="primary-button" data-role="shoot">Capture</button>
+      <a href="/photos/upload" class="link-button">Upload a file instead</a>
+    </div>
+    <img class="upload-preview" data-role="preview" alt="Captured photo" hidden>
+  </div>
+
+  <p class="capture-fallback" data-role="fallback">
+    Starting the camera… If it does not appear, your device may not have one —
+    you can <a href="/photos/upload">upload a photo</a> instead.
+  </p>
+</section>
+
+<script>
+(function () {
+  var root = document.querySelector('[data-role="capture"]');
+  if (!root || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
+  var video = root.querySelector('[data-role="video"]');
+  var canvas = root.querySelector('[data-role="canvas"]');
+  var status = root.querySelector('[data-role="status"]');
+  var preview = root.querySelector('[data-role="preview"]');
+  var shoot = root.querySelector('[data-role="shoot"]');
+  var fallback = document.querySelector('[data-role="fallback"]');
+
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+    .then(function (stream) {
+      video.srcObject = stream;
+      root.hidden = false;
+      if (fallback) fallback.hidden = true;
+    })
+    .catch(function () {
+      if (fallback) fallback.textContent = "Could not access a camera.";
+    });
+
+  shoot.addEventListener("click", function () {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    status.textContent = "Saving…";
+    canvas.toBlob(function (blob) {
+      var form = new FormData();
+      form.append("file", blob, "capture.png");
+      fetch("/photos/upload", { method: "POST", body: form })
+        .then(function () {
+          preview.src = URL.createObjectURL(blob);
+          preview.hidden = false;
+          status.textContent = "Saved! Take another or view your gallery.";
+        })
+        .catch(function () { status.textContent = "Save failed. Please try again."; });
+    }, "image/png");
+  });
+})();
+</script>
+{% endblock %}
