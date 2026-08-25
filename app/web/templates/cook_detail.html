@@ -1,6 +1,21 @@
 {% extends "base.html" %}
 {% block title %}{{ cook.display_title }} — {{ app_name }}{% endblock %}
+{% macro star_picker(selected) %}
+<fieldset class="star-picker">
+  <legend>Rating</legend>
+  {% for value in [1, 2, 3, 4, 5] %}
+  <label>
+    <input type="radio" name="rating" value="{{ value }}"
+           {% if selected == value %}checked{% endif %} required>
+    {{ value }} star{{ '' if value == 1 else 's' }}
+  </label>
+  {% endfor %}
+</fieldset>
+{% endmacro %}
 {% block content %}
+{% if notice %}<p class="flash flash-notice" role="status">{{ notice }}</p>{% endif %}
+{% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+
 <section class="content-card">
   <div class="card-head">
     <h1>{{ cook.display_title }}</h1>
@@ -58,6 +73,39 @@
 {% if reviews is defined %}
 <section class="content-card" id="reviews">
   <h2>Reviews</h2>
+  {% if can_review %}
+    {% if own_review %}
+    <form method="post" action="/reviews/{{ own_review.id }}/edit" class="review-form">
+      <input type="hidden" name="cook_id" value="{{ cook.id }}">
+      <h3>Your review</h3>
+      {{ star_picker(own_review.rating) }}
+      <label for="own-comment">Comment <span class="muted">(optional)</span></label>
+      <textarea id="own-comment" name="comment" rows="3">{{ own_review.comment or '' }}</textarea>
+      <div class="form-actions">
+        <button type="submit" class="primary-button">Update review</button>
+      </div>
+    </form>
+    <form method="post" action="/reviews/{{ own_review.id }}/delete"
+          onsubmit="return confirm('Remove your review?');">
+      <input type="hidden" name="cook_id" value="{{ cook.id }}">
+      <button type="submit" class="link-button">Remove your review</button>
+    </form>
+    {% else %}
+    <form method="post" action="/cooks/{{ cook.id }}/reviews" class="review-form">
+      <h3>Write a review</h3>
+      {{ star_picker(0) }}
+      <label for="new-comment">Comment <span class="muted">(optional)</span></label>
+      <textarea id="new-comment" name="comment" rows="3"
+                placeholder="How did it look, smell and taste?"></textarea>
+      <div class="form-actions">
+        <button type="submit" class="primary-button">Post review</button>
+      </div>
+    </form>
+    {% endif %}
+  {% elif not current_user %}
+  <p class="muted"><a href="/login?next=/cooks/{{ cook.id }}">Sign in</a> to review this cook.</p>
+  {% endif %}
+
   {% if reviews.items %}
   <ul class="review-list">
     {% for review in reviews.items %}
@@ -69,6 +117,17 @@
         <span class="cook-meta">{{ review.created_at.strftime('%Y-%m-%d') }}</span>
       </p>
       {% if review.comment %}<p class="review-body">{{ review.comment }}</p>{% endif %}
+      {% if current_user and review.reviewer_id != current_user.id %}
+      <details class="report-control">
+        <summary>Report</summary>
+        <form method="post" action="/reviews/{{ review.id }}/report">
+          <input type="hidden" name="cook_id" value="{{ cook.id }}">
+          <label for="reason-{{ review.id }}">What is wrong with it?</label>
+          <input type="text" id="reason-{{ review.id }}" name="reason" maxlength="500" required>
+          <button type="submit" class="link-button">Send report</button>
+        </form>
+      </details>
+      {% endif %}
     </li>
     {% endfor %}
   </ul>

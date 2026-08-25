@@ -80,3 +80,15 @@ def list_reviews(db: Session, cook_id: int, params: PageParams) -> Page[Review]:
 def cook_rating(db: Session, cook_id: int) -> RatingSummary:
     _public_cook(db, cook_id)
     return ReviewRepository(db).rating_summary_for_cook(cook_id)
+
+
+def own_review(db: Session, user: User | None, cook_id: int) -> Review | None:
+    """Return the viewer's own review of a cook, if they have written one.
+
+    Lets a page offer "edit yours" instead of a second compose form, which the
+    one-review-per-person constraint would reject anyway.
+    """
+
+    if user is None:
+        return None
+    return ReviewRepository(db).get_by_cook_and_reviewer(cook_id, user.id)
