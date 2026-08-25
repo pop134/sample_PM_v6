@@ -15,6 +15,20 @@
   <p class="draft-badge">Draft — only visible to you</p>
   {% endif %}
 
+  {% if recipe.photos %}
+  <ul class="photo-grid recipe-photos">
+    {% for link in recipe.photos %}
+    <li class="photo-tile">
+      <img src="/api/media/{{ link.media_id }}/thumb" alt="Photo of {{ recipe.title }}" loading="lazy">
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if is_owner %}
+  <p><a href="/recipes/{{ recipe.id }}/photos">Manage photos</a></p>
+  {% endif %}
+
   {% if recipe.description %}
   <p class="recipe-description">{{ recipe.description }}</p>
   {% endif %}

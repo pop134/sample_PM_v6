@@ -9,6 +9,7 @@ from app.models.base import IntPrimaryKey, TimestampMixin, utcnow
 from app.models.cookmode import CookModeProgress
 from app.models.media import MediaAsset
 from app.models.recipe import Ingredient, Recipe, RecipeStep, Tag
+from app.models.recipe_photo import RecipePhoto
 from app.models.session import Session
 from app.models.user import Profile, User
 
@@ -25,4 +26,5 @@ __all__ = [
     "Tag",
     "CookModeProgress",
     "MediaAsset",
+    "RecipePhoto",
 ]

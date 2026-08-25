@@ -76,6 +76,11 @@ class Recipe(IntPrimaryKey, TimestampMixin, Base):
         back_populates="recipes",
         order_by="Tag.name",
     )
+    photos: Mapped[list["RecipePhoto"]] = relationship(  # noqa: F821
+        cascade="all, delete-orphan",
+        order_by="RecipePhoto.position",
+        passive_deletes=True,
+    )
 
     def __repr__(self) -> str:  # pragma: no cover - debug aid
         return f"<Recipe id={self.id} title={self.title!r}>"
