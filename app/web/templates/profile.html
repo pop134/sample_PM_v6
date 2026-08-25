@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Your profile — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card">
+  <div class="card-head">
+    <h1>Your profile</h1>
+    <a href="/profile/edit" class="primary-button">Edit profile</a>
+  </div>
+
+  <dl class="field-list">
+    <dt>Username</dt>
+    <dd>{{ current_user.username }}</dd>
+
+    <dt>Email</dt>
+    <dd>{{ current_user.email }}</dd>
+
+    <dt>Display name</dt>
+    <dd>{{ profile.display_name or "—" }}</dd>
+
+    <dt>Bio</dt>
+    <dd>{{ profile.bio or "—" }}</dd>
+
+    <dt>Avatar reference</dt>
+    <dd>{{ profile.avatar_ref or "—" }}</dd>
+  </dl>
+
+  {% if profile.preferences %}
+  <h2>Preferences</h2>
+  <ul class="highlight-list">
+    {% for key, value in profile.preferences.items() %}
+    <li><strong>{{ key }}:</strong> {{ value }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}
