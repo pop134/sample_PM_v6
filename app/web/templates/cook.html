@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Cooking — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card cook-mode">
+  {% if state.is_finished %}
+  <h1>All done! 🎉</h1>
+  <p>You've completed every step of this recipe.</p>
+  <div class="form-actions">
+    <form method="post" action="/recipes/{{ state.recipe_id }}/cook/back">
+      <button type="submit" class="link-button">Back to last step</button>
+    </form>
+    <a href="/recipes/{{ state.recipe_id }}" class="primary-button">Back to recipe</a>
+  </div>
+  {% else %}
+  <p class="cook-progress">Step {{ state.current_step + 1 }} of {{ state.total_steps }}</p>
+  <h1 class="cook-step">{{ state.step.instruction }}</h1>
+
+  {% if state.step.duration_seconds %}
+  <div class="cook-timer-widget" data-seconds="{{ state.step.duration_seconds }}">
+    <p class="cook-timer">Suggested time: {{ state.step.duration_seconds // 60 }} min</p>
+    <div class="timer-display" data-role="display" hidden>
+      {{ '%02d:%02d' % (state.step.duration_seconds // 60, state.step.duration_seconds % 60) }}
+    </div>
+    <div class="timer-buttons" data-role="buttons" hidden>
+      <button type="button" data-role="start" class="link-button">Start timer</button>
+      <button type="button" data-role="pause" class="link-button">Pause</button>
+      <button type="button" data-role="reset" class="link-button">Reset</button>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="cook-controls">
+    <form method="post" action="/recipes/{{ state.recipe_id }}/cook/back">
+      <button type="submit" class="link-button"
+              {% if state.current_step == 0 %}disabled{% endif %}>&larr; Back</button>
+    </form>
+    <form method="post" action="/recipes/{{ state.recipe_id }}/cook/advance">
+      <button type="submit" class="primary-button">
+        {% if state.current_step + 1 == state.total_steps %}Finish{% else %}Next step &rarr;{% endif %}
+      </button>
+    </form>
+  </div>
+  <p><a href="/recipes/{{ state.recipe_id }}">Exit guided cooking</a></p>
+  {% endif %}
+</section>
+
+{# Progressive enhancement: a live countdown for the current step. Without it,
+   the suggested time above is still shown. No build step or external script. #}
+<script>
+(function () {
+  var widget = document.querySelector(".cook-timer-widget");
+  if (!widget) return;
+  var total = parseInt(widget.getAttribute("data-seconds"), 10);
+  if (!total) return;
+
+  var display = widget.querySelector('[data-role="display"]');
+  var buttons = widget.querySelector('[data-role="buttons"]');
+  display.hidden = false;
+  buttons.hidden = false;
+
+  var remaining = total;
+  var handle = null;
+
+  function fmt(s) {
+    var m = Math.floor(s / 60), r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+  function paint() { display.textContent = fmt(remaining); }
+  function tick() {
+    if (remaining <= 0) { stop(); display.classList.add("timer-done"); return; }
+    remaining -= 1; paint();
+  }
+  function start() { if (!handle && remaining > 0) handle = setInterval(tick, 1000); }
+  function stop() { if (handle) { clearInterval(handle); handle = null; } }
+  function reset() { stop(); remaining = total; display.classList.remove("timer-done"); paint(); }
+
+  widget.querySelector('[data-role="start"]').addEventListener("click", start);
+  widget.querySelector('[data-role="pause"]').addEventListener("click", stop);
+  widget.querySelector('[data-role="reset"]').addEventListener("click", reset);
+  paint();
+})();
+</script>
+{% endblock %}
