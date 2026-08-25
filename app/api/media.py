@@ -60,6 +60,16 @@ def get_media_raw(asset_id: int, db: Session = Depends(get_db)) -> Response:
     )
 
 
+@router.get("/{asset_id}/thumb")
+def get_media_thumbnail(asset_id: int, db: Session = Depends(get_db)) -> Response:
+    content_type, data = media_service.read_thumbnail(db, asset_id)
+    return Response(
+        content=data,
+        media_type=content_type,
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
 @router.delete("/{asset_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_media(
     asset_id: int,

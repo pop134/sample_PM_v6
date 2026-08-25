@@ -23,6 +23,11 @@ class MediaRead(BaseModel):
     def url(self) -> str:
         return f"/api/media/{self.id}/raw"
 
+    @computed_field  # type: ignore[misc]
+    @property
+    def thumbnail_url(self) -> str:
+        return f"/api/media/{self.id}/thumb"
+
 
 class MediaPage(BaseModel):
     items: list[MediaRead]
