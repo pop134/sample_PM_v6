@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from sqlalchemy import Boolean, ForeignKey, String, Text
+from sqlalchemy import Boolean, ForeignKey, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -55,6 +55,8 @@ class Profile(IntPrimaryKey, TimestampMixin, Base):
     display_name: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     bio: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     avatar_ref: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    # Free-form key/value settings (e.g. preferred units, dietary tags).
+    preferences: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
 
     user: Mapped["User"] = relationship(back_populates="profile")
 
