@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Recipes — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section>
+  <div class="card-head">
+    <h1>Recipes</h1>
+    {% if current_user %}
+    <a href="/recipes/new" class="primary-button">New recipe</a>
+    {% endif %}
+  </div>
+
+  {% if page.items %}
+  <ul class="recipe-grid">
+    {% for recipe in page.items %}
+    <li class="recipe-card">
+      <a href="/recipes/{{ recipe.id }}">
+        <h2>{{ recipe.title }}</h2>
+      </a>
+      <p class="recipe-meta">Serves {{ recipe.servings }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <nav class="pager">
+    {% if page.has_prev %}
+    <a href="/recipes?page={{ page.page - 1 }}">&larr; Newer</a>
+    {% endif %}
+    <span>Page {{ page.page }} of {{ page.pages }}</span>
+    {% if page.has_next %}
+    <a href="/recipes?page={{ page.page + 1 }}">Older &rarr;</a>
+    {% endif %}
+  </nav>
+  {% else %}
+  <p class="empty">No published recipes yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

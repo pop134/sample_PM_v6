@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.title }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<article class="content-card recipe-detail">
+  <div class="card-head">
+    <h1>{{ recipe.title }}</h1>
+    {% if is_owner %}
+    <a href="/recipes/{{ recipe.id }}/edit" class="primary-button">Edit</a>
+    {% endif %}
+  </div>
+
+  {% if not recipe.is_published %}
+  <p class="draft-badge">Draft — only visible to you</p>
+  {% endif %}
+
+  {% if recipe.description %}
+  <p class="recipe-description">{{ recipe.description }}</p>
+  {% endif %}
+
+  <p class="recipe-meta">Serves {{ recipe.servings }}</p>
+
+  {% if recipe.tags %}
+  <p class="tag-row">
+    {% for tag in recipe.tags %}<span class="tag">{{ tag.name }}</span>{% endfor %}
+  </p>
+  {% endif %}
+
+  <h2>Ingredients</h2>
+  {% if recipe.ingredients %}
+  <ul class="ingredient-list">
+    {% for item in recipe.ingredients %}
+    <li>
+      {% if item.quantity is not none %}{{ item.quantity }}{% endif %}
+      {% if item.unit %}{{ item.unit }}{% endif %}
+      {{ item.name }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No ingredients listed.</p>
+  {% endif %}
+
+  <h2>Steps</h2>
+  {% if recipe.steps %}
+  <ol class="step-list">
+    {% for step in recipe.steps %}
+    <li>
+      {{ step.instruction }}
+      {% if step.duration_seconds %}
+      <span class="step-timer">({{ (step.duration_seconds // 60) }} min)</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if recipe.steps %}
+  <a href="/recipes/{{ recipe.id }}/cook" class="primary-button">Start cooking</a>
+  {% endif %}
+  {% else %}
+  <p class="empty">No steps listed.</p>
+  {% endif %}
+</article>
+{% endblock %}
