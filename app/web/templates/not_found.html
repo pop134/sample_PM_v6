@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Not found — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card">
+  <h1>Not found</h1>
+  <p>{{ message or "The page you were looking for could not be found." }}</p>
+  <p><a href="/recipes">Back to recipes</a></p>
+</section>
+{% endblock %}

@@ -11,6 +11,7 @@
     <a class="brand" href="/">{{ app_name }}</a>
     <nav class="site-nav">
       <a href="/">Home</a>
+      <a href="/recipes">Recipes</a>
       {% if current_user %}
       <a href="/profile">{{ current_user.username }}</a>
       <form class="inline-form" method="post" action="/logout">
