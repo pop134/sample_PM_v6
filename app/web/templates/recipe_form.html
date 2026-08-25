@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == "edit" %}Edit recipe{% else %}New recipe{% endif %} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card">
+  <h1>{% if mode == "edit" %}Edit recipe{% else %}Create a recipe{% endif %}</h1>
+  {% if error %}
+  <p class="form-error" role="alert">{{ error }}</p>
+  {% endif %}
+  <form method="post" action="{{ action }}" class="stacked-form">
+    <label>
+      Title
+      <input type="text" name="title" maxlength="200" required
+             value="{{ values.title or '' }}">
+    </label>
+    <label>
+      Description
+      <textarea name="description" rows="3">{{ values.description or '' }}</textarea>
+    </label>
+    <label>
+      Servings
+      <input type="number" name="servings" min="1" value="{{ values.servings or 1 }}">
+    </label>
+    <label>
+      Ingredients
+      <textarea name="ingredients" rows="6">{{ values.ingredients or '' }}</textarea>
+      <small>One per line: <code>name | quantity | unit</code> (quantity and unit optional).</small>
+    </label>
+    <label>
+      Steps
+      <textarea name="steps" rows="6">{{ values.steps or '' }}</textarea>
+      <small>One instruction per line; add <code>@minutes</code> for a timer, e.g. <code>Bake @30</code>.</small>
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" name="is_published" value="true"
+             {% if values.is_published %}checked{% endif %}>
+      Publish this recipe (visible to everyone)
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="primary-button">Save recipe</button>
+      <a href="/recipes" class="link-button">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
