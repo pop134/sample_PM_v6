@@ -4,6 +4,7 @@ Concrete repositories build on the generic :class:`~app.repositories.base.Reposi
 """
 
 from app.repositories.base import Repository
+from app.repositories.cook_log import CookLogRepository
 from app.repositories.media import MediaRepository
 from app.repositories.recipe import RecipeRepository, TagRepository
 from app.repositories.session import SessionRepository
@@ -16,4 +17,5 @@ __all__ = [
     "RecipeRepository",
     "TagRepository",
     "MediaRepository",
+    "CookLogRepository",
 ]
