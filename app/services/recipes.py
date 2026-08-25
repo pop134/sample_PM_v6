@@ -10,6 +10,8 @@ from app.models.recipe import Ingredient, Recipe, RecipeStep
 from app.models.user import User
 from app.repositories.recipe import RecipeRepository, TagRepository
 from app.schemas.recipe import RecipeCreate, RecipeUpdate
+from app.models.search import ENTITY_RECIPE
+from app.services import search as search_service
 
 
 def _apply_children(db: Session, recipe: Recipe, data: RecipeCreate) -> None:
@@ -36,6 +38,19 @@ def _apply_children(db: Session, recipe: Recipe, data: RecipeCreate) -> None:
     recipe.tags = [tags.get_or_create(name) for name in data.tags]
 
 
+def _reindex(db: Session, recipe: Recipe) -> None:
+    """Keep the search index in step with a saved recipe.
+
+    Done here rather than in the routes so every path that writes a recipe --
+    the API, the browser form, anything later -- updates the index by
+    construction instead of by remembering to.
+    """
+
+    search_service.index_recipe(db, recipe)
+    for tag in recipe.tags:
+        search_service.index_tag(db, tag)
+
+
 def create_recipe(db: Session, owner: User, data: RecipeCreate) -> Recipe:
     recipe = Recipe(
         owner_id=owner.id,
@@ -46,6 +61,8 @@ def create_recipe(db: Session, owner: User, data: RecipeCreate) -> Recipe:
     )
     _apply_children(db, recipe, data)
     RecipeRepository(db).add(recipe)
+    db.flush()
+    _reindex(db, recipe)
     db.commit()
     db.refresh(recipe)
     return recipe
@@ -96,6 +113,8 @@ def update_recipe(
     recipe.servings = data.servings
     recipe.is_published = data.is_published
     _apply_children(db, recipe, data)
+    db.flush()
+    _reindex(db, recipe)
     db.commit()
     db.refresh(recipe)
     return recipe
@@ -105,5 +124,6 @@ def delete_recipe(db: Session, recipe_id: int, owner: User) -> None:
     """Delete a recipe and its children (owner only)."""
 
     recipe = _get_owned_recipe(db, recipe_id, owner)
+    search_service.remove_document(db, ENTITY_RECIPE, recipe.id)
     RecipeRepository(db).delete(recipe)
     db.commit()
