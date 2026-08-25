@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     # How long an issued session stays valid, in seconds (default 14 days).
     session_max_age: int = 14 * 24 * 60 * 60
 
+    # Root directory of the file store for uploaded media.
+    media_root: str = "./media/uploads"
+    # Largest upload accepted, in bytes (default 8 MiB).
+    max_upload_bytes: int = 8 * 1024 * 1024
+
     default_page_size: int = Field(default=20, ge=1)
     max_page_size: int = Field(default=100, ge=1)
 
