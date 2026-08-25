@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ cook.display_title }} — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="content-card">
+  <div class="card-head">
+    <h1>{{ cook.display_title }}</h1>
+    <div>
+      <a href="/cooks/{{ cook.id }}/edit" class="link-button">Edit</a>
+      <a href="/cooks" class="link-button">Back to journal</a>
+    </div>
+  </div>
+
+  <p class="cook-status">
+    Started {{ cook.started_at.strftime('%Y-%m-%d %H:%M') }} ·
+    {% if cook.is_finished %}Finished{% else %}In progress{% endif %}
+    {% if cook.is_public %}· Public{% endif %}
+  </p>
+
+  {% if not cook.is_finished %}
+  <form method="post" action="/cooks/{{ cook.id }}/finish">
+    <button type="submit" class="primary-button">Mark finished</button>
+  </form>
+  {% endif %}
+
+  {% if cook.recipe_id %}
+  <p><a href="/recipes/{{ cook.recipe_id }}">View the recipe</a></p>
+  {% endif %}
+
+  {% if cook.photos %}
+  <ul class="photo-grid">
+    {% for link in cook.photos %}
+    <li class="photo-tile"><img src="/api/media/{{ link.media_id }}/thumb" alt="Cook photo"></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <dl class="field-list">
+    <dt>Notes</dt><dd>{{ cook.notes or "—" }}</dd>
+    <dt>Outcome</dt><dd>{{ cook.outcome or "—" }}</dd>
+    <dt>Self rating</dt><dd>{% if cook.self_rating %}{{ cook.self_rating }}/5{% else %}—{% endif %}</dd>
+  </dl>
+</section>
+{% endblock %}

@@ -319,3 +319,10 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
   padding: 0.5rem 1rem; font: inherit; font-weight: 600; cursor: pointer;
 }
 .danger-button:hover { filter: brightness(0.95); }
+
+/* Cooking journal */
+.cook-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.cook-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.8rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.cook-row a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.cook-meta { color: var(--muted); font-size: 0.9rem; }
+.cook-status { color: var(--muted); }

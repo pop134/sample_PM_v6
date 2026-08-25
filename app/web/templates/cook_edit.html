@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Edit cook — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="content-card">
+  <div class="card-head">
+    <h1>Edit “{{ cook.display_title }}”</h1>
+    <a href="/cooks/{{ cook.id }}" class="link-button">Done</a>
+  </div>
+
+  <form method="post" action="/cooks/{{ cook.id }}/edit" class="stacked-form">
+    <label>Notes
+      <textarea name="notes" rows="4">{{ cook.notes or '' }}</textarea>
+    </label>
+    <label>Outcome
+      <input type="text" name="outcome" maxlength="50" value="{{ cook.outcome or '' }}"
+             placeholder="e.g. great, ok, needs work">
+    </label>
+    <label>Self rating
+      <select name="self_rating">
+        <option value="">No rating</option>
+        {% for n in range(1, 6) %}
+        <option value="{{ n }}" {% if cook.self_rating == n %}selected{% endif %}>{{ n }} / 5</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" name="is_public" value="true" {% if cook.is_public %}checked{% endif %}>
+      Make this cook public
+    </label>
+    <button type="submit" class="primary-button">Save</button>
+  </form>
+
+  <h2>Photos</h2>
+  {% if cook.photos %}
+  <ul class="photo-grid">
+    {% for link in cook.photos %}
+    <li class="photo-tile">
+      <img src="/api/media/{{ link.media_id }}/thumb" alt="Cook photo">
+      <form method="post" action="/cooks/{{ cook.id }}/photos/detach">
+        <input type="hidden" name="media_id" value="{{ link.media_id }}">
+        <button type="submit" class="link-button">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No photos attached.</p>
+  {% endif %}
+
+  <h3>Add from your gallery</h3>
+  {% if own_photos %}
+  <ul class="photo-grid">
+    {% for photo in own_photos %}
+    {% if photo.id not in attached_ids %}
+    <li class="photo-tile">
+      <img src="/api/media/{{ photo.id }}/thumb" alt="Your photo">
+      <form method="post" action="/cooks/{{ cook.id }}/photos/attach">
+        <input type="hidden" name="media_id" value="{{ photo.id }}">
+        <button type="submit" class="link-button">Attach</button>
+      </form>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">You have no photos. <a href="/photos/upload">Add one</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}
