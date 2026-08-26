@@ -67,3 +67,60 @@ class Page(BaseModel, Generic[T]):
     @classmethod
     def create(cls, items: list[T], total: int, params: PageParams) -> "Page[T]":
         return cls(items=items, total=total, page=params.page, size=params.size)
+
+
+# --- Cursor paging -----------------------------------------------------------
+#
+# Offset paging has to count every row it skips, so page 500 costs five hundred
+# pages of work, and an item inserted while someone reads shifts everything
+# down a slot -- on a feed, that means seeing the same cook twice. Cursor
+# paging carries the position of the last row instead: constant cost per page,
+# and stable under inserts.
+
+
+def encode_cursor(sort_value: str, entity_id: int) -> str:
+    """Encode a keyset position. Opaque to callers, so it can change shape."""
+
+    import base64
+
+    raw = f"{sort_value}|{entity_id}".encode()
+    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def decode_cursor(cursor: str | None) -> tuple[str, int] | None:
+    """Decode a cursor, or return None if it is absent or unreadable.
+
+    An unreadable cursor restarts from the beginning rather than erroring: a
+    truncated or stale link should show the first page, not a failure.
+    """
+
+    if not cursor:
+        return None
+    import base64
+    import binascii
+
+    try:
+        padding = "=" * (-len(cursor) % 4)
+        raw = base64.urlsafe_b64decode(cursor + padding).decode()
+        sort_value, _, entity_id = raw.rpartition("|")
+        if not sort_value:
+            return None
+        return sort_value, int(entity_id)
+    except (binascii.Error, UnicodeDecodeError, ValueError):
+        return None
+
+
+class CursorPage(BaseModel, Generic[T]):
+    """A slice of a listing plus the cursor that continues it.
+
+    There is deliberately no total: counting the whole feed on every page is
+    the cost cursor paging exists to avoid, and a feed has no last page worth
+    naming.
+    """
+
+    items: list[T]
+    next_cursor: str | None = None
+
+    @property
+    def has_next(self) -> bool:
+        return self.next_cursor is not None
