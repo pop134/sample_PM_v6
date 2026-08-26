@@ -351,3 +351,20 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 .report-control { margin-top: 0.4rem; font-size: 0.9rem; }
 .report-control summary { cursor: pointer; color: #6b7280; }
 .report-control input[type="text"] { width: 100%; margin: 0.3rem 0; }
+
+/* Search screen. */
+.search-form { margin: 0 0 1.5rem; }
+.search-row { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+.search-row input[type="search"] { flex: 1; }
+.filter-group { border: 0; padding: 0; margin: 0 0 0.6rem; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.filter-group legend, .filter-group > label:first-child { font-weight: 600; padding: 0; }
+.filter-group label { font-weight: 400; display: inline-flex; align-items: center; gap: 0.3rem; }
+.result-count { color: #6b7280; margin: 0 0 0.5rem; }
+.result-list { list-style: none; margin: 0; padding: 0; }
+.result { border-top: 1px solid #e5e7eb; padding: 0.75rem 0; }
+.result-kind {
+  display: inline-block; font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: #6b7280; margin-right: 0.5rem;
+}
+.result-title { font-weight: 600; }
+.result-subtitle { margin: 0.25rem 0 0; color: #4b5563; }

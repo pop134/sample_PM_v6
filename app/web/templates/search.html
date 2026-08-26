@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Search — {{ app_name }}{% endblock %}
+{% block content %}
+<section>
+  <h1>Search</h1>
+
+  <form class="search-form" method="get" action="/search">
+    <div class="search-row">
+      <label for="q" class="visually-hidden">Search</label>
+      <input type="search" id="q" name="q" value="{{ query }}"
+             placeholder="Recipes, people, tags" autofocus>
+      <button type="submit" class="primary-button">Search</button>
+    </div>
+
+    <fieldset class="filter-group">
+      <legend>Show</legend>
+      {% for kind, label in kind_labels.items() %}
+      <label>
+        <input type="checkbox" name="type" value="{{ kind }}"
+               {% if kind in selected_kinds %}checked{% endif %}>
+        {{ label }}
+      </label>
+      {% endfor %}
+      <span class="muted">Leave all unticked to search everything.</span>
+    </fieldset>
+
+    <div class="filter-group">
+      <label for="tag">Tags</label>
+      <input type="text" id="tag" name="tag" value="{{ tag_filter }}"
+             placeholder="vegetarian, quick">
+      <span class="muted">Comma separated. A result must carry every tag listed.</span>
+    </div>
+  </form>
+
+  {% if not searched %}
+  <p class="muted">Type something to search recipes, people and tags.</p>
+  {% elif hits %}
+  <p class="result-count">{{ page.total }} result{{ '' if page.total == 1 else 's' }}</p>
+  <ul class="result-list">
+    {% for hit in hits %}
+    <li class="result">
+      <span class="result-kind">{{ hit.kind_label }}</span>
+      {% if hit.href %}
+      <a class="result-title" href="{{ hit.href }}">{{ hit.title }}</a>
+      {% else %}
+      <span class="result-title">{{ hit.title }}</span>
+      {% endif %}
+      {% if hit.subtitle %}<p class="result-subtitle">{{ hit.subtitle }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <nav class="pager">
+    {% if page.has_prev %}<a href="/search?{{ query_string }}&page={{ page.page - 1 }}">&larr; Previous</a>{% endif %}
+    <span>Page {{ page.page }} of {{ page.pages }}</span>
+    {% if page.has_next %}<a href="/search?{{ query_string }}&page={{ page.page + 1 }}">Next &rarr;</a>{% endif %}
+  </nav>
+  {% else %}
+  <p class="muted">Nothing matched. Try fewer words, or untick a filter.</p>
+  {% endif %}
+</section>
+{% endblock %}
