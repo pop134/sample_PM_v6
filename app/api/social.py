@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, page_params
@@ -83,16 +83,22 @@ def following(
 
 @router.get("/feed", response_model=FeedPage)
 def feed(
+    sort: str = Query(social_service.SORT_RECENT, description="recent or top"),
+    cursor: str | None = Query(None, description="Continue from a previous slice."),
     params: PageParams = Depends(page_params),
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ) -> FeedPage:
-    page = social_service.feed(db, user, params)
+    # An unrecognised sort falls back to recency rather than failing, so a
+    # stale bookmark still shows a feed.
+    order = sort if sort in social_service.SORT_ORDERS else social_service.SORT_RECENT
+    slice_ = social_service.feed_slice(
+        db, user, size=params.size, sort=order, cursor=cursor
+    )
     return FeedPage(
-        items=[FeedItem.from_model(log) for log in page.items],
-        total=page.total,
-        page=page.page,
-        size=page.size,
+        items=[FeedItem.from_model(log) for log in slice_.items],
+        sort=order,
+        next_cursor=slice_.next_cursor,
     )
 
 

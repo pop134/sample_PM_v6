@@ -57,7 +57,14 @@ class FeedItem(BaseModel):
 
 
 class FeedPage(BaseModel):
+    """A feed slice.
+
+    There is no ``total``: counting the whole feed on every request is the
+    cost cursor paging exists to avoid, and a feed has no meaningful last
+    page. ``next_cursor`` being null is how a client knows it has reached the
+    end.
+    """
+
     items: list[FeedItem]
-    total: int
-    page: int
-    size: int
+    sort: str
+    next_cursor: str | None = None
