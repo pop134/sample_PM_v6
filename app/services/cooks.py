@@ -63,6 +63,17 @@ def list_history(db: Session, user: User, params: PageParams) -> Page[CookLog]:
     return CookLogRepository(db).list_for_user(user.id, params)
 
 
+def list_public_for_user(db: Session, user_id: int, params: PageParams) -> Page[CookLog]:
+    """A person's public cooks, newest first, for their page.
+
+    Separate from ``list_history`` because that one is the owner's private
+    journal; sharing an implementation would risk a visibility bug the day
+    somebody adds a filter to it.
+    """
+
+    return CookLogRepository(db).list_public_for_user(user_id, params)
+
+
 def update_log(db: Session, user: User, log_id: int, data: CookUpdate) -> CookLog:
     log = get_own_log(db, user, log_id)
     for field, value in data.model_dump(exclude_unset=True).items():

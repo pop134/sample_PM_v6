@@ -368,3 +368,18 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 }
 .result-title { font-weight: 600; }
 .result-subtitle { margin: 0.25rem 0 0; color: #4b5563; }
+
+/* Activity feed and person pages. */
+.sort-switch { display: flex; gap: 0.8rem; }
+.sort-switch .is-current { font-weight: 700; text-decoration: none; }
+.feed-list { list-style: none; margin: 0; padding: 0; }
+.feed-card { display: flex; gap: 0.9rem; border-top: 1px solid #e5e7eb; padding: 0.9rem 0; }
+.feed-thumb img { width: 96px; height: 96px; object-fit: cover; border-radius: 6px; }
+.feed-body { min-width: 0; }
+.feed-title { font-weight: 600; }
+.feed-notes { margin: 0.35rem 0 0; color: #4b5563; }
+.people-list { list-style: none; margin: 0; padding: 0; }
+.person-row {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 0.8rem; border-top: 1px solid #e5e7eb; padding: 0.55rem 0;
+}

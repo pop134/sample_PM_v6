@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ person.username }} — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="content-card">
+  <div class="card-head">
+    <h1>{{ profile.display_name or person.username }}</h1>
+    {% if not is_self %}
+      {% if is_following %}
+      <form method="post" action="/users/{{ person.id }}/unfollow" class="inline-form">
+        <input type="hidden" name="back" value="/users/{{ person.id }}">
+        <button type="submit" class="link-button">Following</button>
+      </form>
+      {% else %}
+      <form method="post" action="/users/{{ person.id }}/follow" class="inline-form">
+        <input type="hidden" name="back" value="/users/{{ person.id }}">
+        <button type="submit" class="primary-button">Follow</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <p class="cook-meta">
+    {{ followers }} follower{{ '' if followers == 1 else 's' }}
+    · following {{ following_count }}
+    {% if rating.count %}
+    · <span class="stars" aria-hidden="true">{{ '★' * (rating.average | round | int) }}</span>
+    {{ '%.1f'|format(rating.average) }} from {{ rating.count }} review{{ '' if rating.count == 1 else 's' }}
+    {% endif %}
+  </p>
+
+  {% if profile.bio %}<p>{{ profile.bio }}</p>{% endif %}
+</section>
+
+<section>
+  <h2>Shared cooks</h2>
+  {% if cooks.items %}
+  <ul class="cook-list">
+    {% for cook in cooks.items %}
+    <li class="cook-row">
+      <a href="/cooks/{{ cook.id }}">{{ cook.display_title }}</a>
+      <span class="cook-meta">{{ cook.started_at.strftime('%Y-%m-%d') }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <nav class="pager">
+    {% if cooks.has_prev %}<a href="/users/{{ person.id }}?page={{ cooks.page - 1 }}">&larr; Newer</a>{% endif %}
+    <span>Page {{ cooks.page }} of {{ cooks.pages }}</span>
+    {% if cooks.has_next %}<a href="/users/{{ person.id }}?page={{ cooks.page + 1 }}">Older &rarr;</a>{% endif %}
+  </nav>
+  {% else %}
+  <p class="muted">{{ person.username }} has not shared a cook yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

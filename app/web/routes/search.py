@@ -30,11 +30,9 @@ KIND_LABELS: dict[str, str] = {
 
 # Where a hit of each kind leads. Tags link back into a filtered search
 # rather than to a page of their own, since a tag is a way of narrowing.
-# People have no page to link to yet; a person's page arrives with the
-# discovery work, and an entry with no link beats one that leads nowhere.
 HIT_LINKS: dict[str, str | None] = {
     ENTITY_RECIPE: "/recipes/{id}",
-    ENTITY_USER: None,
+    ENTITY_USER: "/users/{id}",
     ENTITY_TAG: "/search?q={title}&type=tag",
 }
 
