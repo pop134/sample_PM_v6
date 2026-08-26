@@ -13,6 +13,7 @@ from app.web.routes import (
     profile,
     recipes,
     reviews,
+    search,
 )
 
 web_router = APIRouter()
@@ -24,3 +25,4 @@ web_router.include_router(cook.router)
 web_router.include_router(photos.router)
 web_router.include_router(cooks.router)
 web_router.include_router(reviews.router)
+web_router.include_router(search.router)
