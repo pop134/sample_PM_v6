@@ -8,6 +8,7 @@ from app.web.routes import (
     accounts,
     cook,
     cooks,
+    feed,
     home,
     photos,
     profile,
@@ -26,3 +27,4 @@ web_router.include_router(photos.router)
 web_router.include_router(cooks.router)
 web_router.include_router(reviews.router)
 web_router.include_router(search.router)
+web_router.include_router(feed.router)

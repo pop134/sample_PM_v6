@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Your feed — {{ app_name }}{% endblock %}
+{% block content %}
+<section>
+  <div class="card-head">
+    <h1>Your feed</h1>
+    <nav class="sort-switch" aria-label="Sort the feed">
+      <a href="/feed" class="{{ 'is-current' if sort == 'recent' }}">Newest</a>
+      <a href="/feed?sort=top" class="{{ 'is-current' if sort == 'top' }}">Popular</a>
+    </nav>
+  </div>
+
+  {% if cooks %}
+  <ul class="feed-list">
+    {% for cook in cooks %}
+    <li class="feed-card">
+      {% if cook.photos %}
+      <a href="/cooks/{{ cook.id }}" class="feed-thumb">
+        <img src="/api/media/{{ cook.photos[0].media_id }}/thumb" alt="">
+      </a>
+      {% endif %}
+      <div class="feed-body">
+        <a class="feed-title" href="/cooks/{{ cook.id }}">{{ cook.display_title }}</a>
+        <p class="cook-meta">
+          by <a href="/users/{{ cook.user_id }}">{{ cook.user.username }}</a>
+          · {{ cook.started_at.strftime('%Y-%m-%d') }}
+        </p>
+        {% if cook.notes %}<p class="feed-notes">{{ cook.notes|truncate(160) }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if next_cursor %}
+  <nav class="pager">
+    <a href="/feed?sort={{ sort }}&cursor={{ next_cursor }}">More &rarr;</a>
+  </nav>
+  {% endif %}
+  {% elif following_anyone %}
+  <p class="muted">Nobody you follow has shared a cook yet.</p>
+  {% else %}
+  <p class="muted">Your feed fills up as you follow other cooks.</p>
+  {% endif %}
+</section>
+
+{% if suggestions %}
+<section class="content-card">
+  <h2>Cooks to follow</h2>
+  <ul class="people-list">
+    {% for person in suggestions %}
+    <li class="person-row">
+      <a href="/users/{{ person.id }}">{{ person.username }}</a>
+      <form method="post" action="/users/{{ person.id }}/follow" class="inline-form">
+        <input type="hidden" name="back" value="/feed">
+        <button type="submit" class="link-button">Follow</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
